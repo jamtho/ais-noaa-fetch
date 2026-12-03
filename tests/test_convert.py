@@ -165,6 +165,13 @@ class TestBroadcastParquet:
             2025, 1, 15, 10, 0, 0, tzinfo=datetime.UTC
         )
 
+    def test_historical_transceiver_spelling(self, tmp_path: Path) -> None:
+        csv = _SAMPLE_CSV.replace("TransceiverClass", "TranscieverClass")
+        path = _make_zip(csv, tmp_path, "AIS_2021_01_01.zip", "AIS_2021_01_01.csv", 2021)
+        broadcasts, index = convert_file(path, tmp_path)
+        assert pq.read_table(broadcasts)["transceiver"].to_pylist() == ["A", "A", "A", "B", "B"]
+        assert pq.read_table(index)["transceiver_classes"].to_pylist() == [["A"], ["B"]]
+
     def test_t_separator_is_normalized(self, tmp_path: Path) -> None:
         """Older ZIP files use T; parquet normalizes to a space separator."""
         csv = (

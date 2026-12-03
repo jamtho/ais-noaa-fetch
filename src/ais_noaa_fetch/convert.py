@@ -133,6 +133,9 @@ def _duckdb_pipeline(
     is_old = "MMSI" in cols
 
     def c(name: str) -> str:
+        if name == "transceiver" and is_old and "TransceiverClass" not in cols:
+            if "TranscieverClass" in cols:  # Present in NOAA historical ZIPs.
+                return '"TranscieverClass"'
         return _col_ref(name, is_old)
 
     base_date_time_expr = _normalized_timestamp_expr(c("base_date_time"))
